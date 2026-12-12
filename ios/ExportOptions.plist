@@ -4,13 +4,31 @@
 <dict>
 	<key>method</key>
 	<string>app-store-connect</string>
-	<key>signingStyle</key>
-	<string>automatic</string>
 	<key>teamID</key>
 	<string>T495W5MP96</string>
+
+	<!-- Manual signing against our own Apple Distribution certificate (in the
+	     login keychain) and the "Calebs Hollow App Store" profile. Automatic
+	     signing borrows Apple's cloud-managed certificate through Xcode's GUI
+	     account session, which a command line can't always read ("Failed to
+	     Use Accounts"). Same setup as ~/dev/Hexwalls. -->
+	<key>signingStyle</key>
+	<string>manual</string>
+	<key>signingCertificate</key>
+	<string>Apple Distribution</string>
+	<key>provisioningProfiles</key>
+	<dict>
+		<key>com.calebshollow.game</key>
+		<string>Calebs Hollow App Store</string>
+	</dict>
+
+	<!-- Export only; scripts/ios-testflight.js uploads with `xcrun altool`
+	     and the App Store Connect API key. -->
+	<key>destination</key>
+	<string>export</string>
 	<key>uploadSymbols</key>
 	<true/>
-	<key>destination</key>
-	<string>upload</string>
+	<key>manageAppVersionAndBuildNumber</key>
+	<false/>
 </dict>
 </plist>

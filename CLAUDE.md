@@ -296,6 +296,8 @@ If a change is genuinely SQLite-only (e.g. a legacy migration block), comment wh
 
 **iOS version policy:** `MARKETING_VERSION` is **not** bumped by default (it triggers a days-long App Store review) — only pass `--ios` when explicitly asked. The build number always increments so TestFlight accepts uploads.
 
+**TestFlight upload:** `npm run ios:testflight` (bumps the build number, syncs prod, archives, exports, uploads); `release.js` calls the same `scripts/ios-testflight.js`. Signing is **manual** — the local "Apple Distribution" cert + the "Calebs Hollow App Store" profile (`ios/ExportOptions.plist`) — and the upload goes through `xcrun altool` with the App Store Connect API key (`APP_STORE_API_KEY`/`APP_STORE_API_ISSUER`), because Xcode's automatic/cloud signing fails from the CLI with "Failed to Use Accounts". The cert expires 2027-08-26; reissue the profile against its replacement (recipe: `~/dev/Hexwalls` `tools/seed_signing.ts`).
+
 ---
 
 ## Adding Content

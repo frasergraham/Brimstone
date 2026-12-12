@@ -82,3 +82,32 @@ describe('iOS pbxproj version bump', () => {
     assert.ok(content.includes('name = Release;'));
   });
 });
+
+// ── scripts/ios-testflight.js ────────────────────────────────────────────────
+
+import { readFileSync } from 'node:fs';
+import { bumpBuildNumber, missingEnv, EXPORT_OPTS } from '../scripts/ios-testflight.js';
+
+describe('ios-testflight', () => {
+  test('bumpBuildNumber increments every configuration and leaves MARKETING_VERSION', () => {
+    const input = SAMPLE_PBXPROJ.replace(/CURRENT_PROJECT_VERSION = 1;/g, 'CURRENT_PROJECT_VERSION = 53;');
+    const { content, buildNum } = bumpBuildNumber(input);
+    assert.equal(buildNum, 54);
+    assert.equal(content.match(/CURRENT_PROJECT_VERSION = 54;/g).length, 2);
+    assert.equal(content.match(/MARKETING_VERSION = 1\.0;/g).length, 2);
+  });
+
+  test('missingEnv names absent App Store Connect credentials', () => {
+    assert.deepEqual(missingEnv({}), ['APP_STORE_API_KEY', 'APP_STORE_API_ISSUER']);
+    assert.deepEqual(missingEnv({ APP_STORE_API_KEY: 'k', APP_STORE_API_ISSUER: 'i' }), []);
+  });
+
+  // Automatic/cloud signing needs Xcode's GUI account session and fails from
+  // the CLI ("Failed to Use Accounts"); the export must stay manual + export-only.
+  test('ExportOptions.plist signs manually with the Calebs Hollow profile and only exports', () => {
+    const plist = readFileSync(EXPORT_OPTS, 'utf8');
+    assert.match(plist, /<key>signingStyle<\/key>\s*<string>manual<\/string>/);
+    assert.match(plist, /<key>com\.calebshollow\.game<\/key>\s*<string>Calebs Hollow App Store<\/string>/);
+    assert.match(plist, /<key>destination<\/key>\s*<string>export<\/string>/);
+  });
+});

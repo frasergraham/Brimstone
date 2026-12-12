@@ -323,52 +323,12 @@ console.log(`\nRelease ${tag} ready. Push with:`);
 console.log(`  git push origin ${DEV_BRANCH} ${PROD_BRANCH} --tags`);
 
 // ── iOS archive and upload ──────────────────────────────────────────────────
-// Always builds and uploads to App Store Connect. The MARKETING_VERSION is only
-// bumped when --ios is passed (to avoid triggering a new App Store review).
+// Always builds and uploads to App Store Connect (manual signing + altool; see
+// scripts/ios-testflight.js). The MARKETING_VERSION is only bumped when --ios
+// is passed (to avoid triggering a new App Store review). The build number was
+// already bumped and committed above, so no --bump here.
 
-const iosVersion = iosBuild ? newVersion : pbxproj.match(/MARKETING_VERSION = ([^;]+);/)?.[1]?.trim() || currentVersion;
-
-{
-  // Archive output goes to /tmp, not the project dir: xcarchives are ~300MB
-  // each and would otherwise pile up in build/. (/tmp also sidesteps the
-  // iCloud/Finder xattrs on the project dir that break codesigning.)
-  const ARCHIVE_DIR  = '/tmp/brimstone-ios-archive';
-  const ARCHIVE_PATH = resolve(ARCHIVE_DIR, `Brimstone-${tag}.xcarchive`);
-  const EXPORT_PATH  = resolve(ARCHIVE_DIR, 'export');
-  const EXPORT_OPTS  = resolve(ROOT, 'ios/ExportOptions.plist');
-  const IOS_PROJECT  = resolve(ROOT, 'ios/App/App.xcodeproj');
-
-  function run(cmd) {
-    console.log(`\n$ ${cmd}`);
-    execSync(cmd, { cwd: ROOT, stdio: 'inherit' });
-  }
-
-  console.log('\n── iOS: syncing web assets (prod) ──');
-  run('npm run cap:sync:ios:prod');
-
-  console.log('\n── iOS: archiving ──');
-  run(
-    `xcodebuild archive` +
-    ` -project "${IOS_PROJECT}"` +
-    ` -scheme App` +
-    ` -configuration Release` +
-    ` -archivePath "${ARCHIVE_PATH}"` +
-    ` -allowProvisioningUpdates` +
-    ` CODE_SIGN_STYLE=Automatic`,
-  );
-
-  console.log('\n── iOS: exporting and uploading to App Store Connect ──');
-  run(
-    `xcodebuild -exportArchive` +
-    ` -archivePath "${ARCHIVE_PATH}"` +
-    ` -exportPath "${EXPORT_PATH}"` +
-    ` -exportOptionsPlist "${EXPORT_OPTS}"` +
-    ` -allowProvisioningUpdates`,
-  );
-
-  console.log(`\n✔ iOS build uploaded to App Store Connect (iOS ${iosVersion}, build ${newBuildNum}).`);
-  console.log('  It should appear in TestFlight within a few minutes.');
-}
+execSync(`node scripts/ios-testflight.js --label ${tag}`, { cwd: ROOT, stdio: 'inherit' });
 
 // ── itch.io upload via butler ───────────────────────────────────────────────
 

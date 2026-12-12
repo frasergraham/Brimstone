@@ -47,6 +47,7 @@
     "cap:sync:android": "node scripts/cap-copy-web.js && npx cap sync android",
     "cap:sync:android:prod": "node scripts/cap-copy-web.js --env=prod && npx cap sync android",
     "cap:open:ios": "npx cap open ios",
+    "ios:testflight": "node scripts/ios-testflight.js --bump",
     "cap:open:android": "npx cap open android",
     "cap:run:ios": "node scripts/cap-copy-web.js && npx cap sync ios && node scripts/run-ios-sim.js",
     "cap:run:ios:prod": "node scripts/cap-copy-web.js --env=prod && npx cap sync ios && node scripts/run-ios-sim.js",
